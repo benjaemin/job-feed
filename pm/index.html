@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-title" content="AI 공고">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>window.SITE_DEFAULT="pm"</script>
-
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -318,7 +317,7 @@ function list(){
     <div class="foot">사람인 · 잡코리아 · 점핏 · 기업 채용 사이트에서 모았어요</div></div>
   <div class="fbar" id="fbar"><button class="mini" data-expand="search" aria-label="검색">${ICON.search}</button>
     <div class="tabs">${S.tabs.map(t=>`<button class="tab ${t===ST.tab?"on":""}" data-tab="${t}">${t}</button>`).join("")}</div>
-    <button class="mini" data-expand="bar" aria-label="정렬·필터">${ICON.filter}<i id="minin">${nFilter()||""}</i></button></div>
+    <button class="mini" data-open-filter aria-label="필터">${ICON.filter}<i id="minin">${nFilter()||""}</i></button></div>
   <button class="totop" id="totop" aria-label="맨 위로">${ICON.up}</button>`}
 function sheet(){const regs=[...new Set(items.map(x=>REG(x.reg)||"지역 미기재"))];
   const grp=SITE==="pm"?["AI 전문","대형 서비스","대기업·중견","스타트업"]:null;
