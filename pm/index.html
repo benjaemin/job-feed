@@ -233,9 +233,13 @@ html{overflow-anchor:none}
 /* 12/07: 당겨서 새로고침(홈 화면 앱에는 기본 기능이 없다) */
 .ptr{position:fixed;left:50%;top:0;width:40px;height:40px;margin-left:-20px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;z-index:30;transform:translateY(-60px);transition:transform .2s;pointer-events:none}
 .ptr.drag{transition:none}
-.ptr svg{width:20px;height:20px;stroke:var(--ink2);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
-.ptr.ready svg{transform:rotate(180deg)}
-.ptr.spin svg{animation:ptrspin .8s linear infinite}
+/* 12/07 사용자 피드백 "화살표가 이상해" → 당긴 만큼 원이 채워지고, 놓으면 도는 원(토스·iOS 방식) */
+.ptr svg{width:22px;height:22px;fill:none;stroke-width:2.6;stroke-linecap:round}
+.ptr .bg{stroke:var(--line)}
+.ptr .arc{stroke:var(--blue);stroke-dasharray:50.3;stroke-dashoffset:50.3;transform:rotate(-90deg);transform-origin:12px 12px}
+.ptr.ready{box-shadow:0 4px 14px rgba(49,130,246,.28)}
+.ptr.spin svg{animation:ptrspin .7s linear infinite}
+.ptr.spin .arc{stroke-dashoffset:36 !important}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 .totop svg{width:22px;height:22px;stroke:var(--ink2);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .fcount{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;margin-left:4px;padding:0 5px}
@@ -409,15 +413,15 @@ addEventListener("scroll",onScroll,{passive:true});
   if(document.hidden){away=Date.now();return}
   if(away&&Date.now()-away>10*60*1000&&!sheetEl)location.reload()})})();
 // 당겨서 새로고침(12/07): 맨 위에서 아래로 당기면 다시 불러온다. 홈 화면에 추가한 앱에서도 되게 직접 만든다.
-(function(){const P=document.createElement("div");P.className="ptr";P.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';document.body.appendChild(P);
+(function(){const P=document.createElement("div");P.className="ptr";P.innerHTML='<svg viewBox="0 0 24 24"><circle class="bg" cx="12" cy="12" r="8"/><circle class="arc" cx="12" cy="12" r="8"/></svg>';document.body.appendChild(P);const A=P.querySelector(".arc");
   const GO=90;let y0=null,x0=0,d=0;
   addEventListener("touchstart",e=>{y0=(scrollY<=0&&!sheetEl&&e.touches.length===1)?e.touches[0].clientY:null;x0=e.touches[0].clientX;d=0},{passive:true});
   addEventListener("touchmove",e=>{if(y0==null)return;const t=e.touches[0];d=t.clientY-y0;
-    if(d<=0||Math.abs(t.clientX-x0)>d){P.style.transform="";P.classList.remove("drag","ready");return}
-    P.classList.add("drag");P.style.transform=`translateY(${Math.min(d*0.5,GO*0.5+20)-40}px)`;P.classList.toggle("ready",d>GO)},{passive:true});
+    if(d<=0||Math.abs(t.clientX-x0)>d){P.style.transform="";A.style.strokeDashoffset="";P.classList.remove("drag","ready");return}
+    P.classList.add("drag");P.style.transform=`translateY(${Math.min(d*0.5,GO*0.5+20)-40}px)`;A.style.strokeDashoffset=50.3*(1-Math.min(d/GO,1));P.classList.toggle("ready",d>GO)},{passive:true});
   addEventListener("touchend",()=>{if(y0==null)return;P.classList.remove("drag");
     if(d>GO){P.classList.remove("ready");P.classList.add("spin");P.style.transform="translateY(24px)";setTimeout(()=>location.reload(),150)}
-    else{P.style.transform="";P.classList.remove("ready")}
+    else{P.style.transform="";A.style.strokeDashoffset="";P.classList.remove("ready")}
     y0=null;d=0},{passive:true})})();
 // 목업용 화면 상태
 if(SCREEN==="open"){ST.open=items[2].u;refresh()}
