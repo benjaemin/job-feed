@@ -404,6 +404,10 @@ function onScroll(){const c=document.getElementById("ctrl"),f=document.getElemen
   if(Math.abs(y-lastY)>4)lastY=y;
   document.getElementById("totop")?.classList.toggle("show",y>900)}
 addEventListener("scroll",onScroll,{passive:true});
+// 앱으로 돌아왔을 때(12/07): 10분 넘게 다른 화면에 있었으면 새로 불러온다. 홈 화면 앱은 닫지 않으면 옛 화면이 그대로 남아서.
+(function(){let away=0;document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){away=Date.now();return}
+  if(away&&Date.now()-away>10*60*1000&&!sheetEl)location.reload()})})();
 // 당겨서 새로고침(12/07): 맨 위에서 아래로 당기면 다시 불러온다. 홈 화면에 추가한 앱에서도 되게 직접 만든다.
 (function(){const P=document.createElement("div");P.className="ptr";P.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';document.body.appendChild(P);
   const GO=90;let y0=null,x0=0,d=0;
