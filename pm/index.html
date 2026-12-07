@@ -341,7 +341,7 @@ function list(){
     <div class="tabs">${S.tabs.map(t=>`<button class="tab ${t===ST.tab?"on":""}" data-tab="${t}">${t}</button>`).join("")}</div>
     <div class="bar" id="bar">${barHtml()}</div><div class="acs" id="acs">${activeChips()}</div></div>
     <div id="lb">${listBody()}</div>
-    <div class="foot">사람인 · 잡코리아 · 점핏 · 기업 채용 사이트에서 모았어요</div></div>
+    <div class="foot">${SITE==="des"?"사람인 · 잡코리아 · 링커리어 · 기업·항공사 채용 사이트":"사람인 · 잡코리아 · 점핏 · 리멤버 · 기업 채용 사이트"}에서 모았어요</div></div>
   <div class="fbar" id="fbar"><button class="mini" data-expand="search" aria-label="검색">${ICON.search}</button>
     <div class="tabs">${S.tabs.map(t=>`<button class="tab ${t===ST.tab?"on":""}" data-tab="${t}">${t}</button>`).join("")}</div>
     <button class="mini" data-open-filter aria-label="필터">${ICON.filter}<i id="minin">${nFilter()||""}</i></button></div>
