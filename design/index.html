@@ -260,8 +260,10 @@ const yrs=y=>y===-1?"경력 (연차 미기재)":y===0?"신입·무관":y==null?(
 const junior=x=>x.y===0||(!LIVE&&x.y==null);  // y=-1: 경력 공고인데 연차를 안 적음 → 신입 가능 아님
 const DAY0=DATA.updated||DATA.today;
 const EYE=(()=>{const d=new Date(DAY0+"T00:00:00");return `${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`})();
-const S={pm:{title:"AI 기획·PM",tabs:["전체","AI 전문","대형 서비스","관심 기업","대기업·중견","스타트업"]},
+const S={pm:{title:"AI 기획·PM",tabs:["전체","AI 전문","대형 서비스","관심 기업","대기업·중견","스타트업","일반 기획"]},
          des:{title:"UI/UX 디자인",tabs:["전체","UI/UX·프로덕트","웹 디자인","항공·공항"]}}[SITE];
+// 일반 기획(AI 아닌 서비스기획, 12/07)은 따로 탭으로만 본다. 전체·공고 수에는 안 섞는다.
+const SEP=SITE==="pm"?"일반 기획":null;
 S.eye=EYE;S.tabs=S.tabs.filter(t=>t==="전체"||items.some(x=>x.g===t));
 const ICON={search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
   star:'<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
@@ -277,14 +279,14 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(STORE))}catch(e){}}
 const TODAY=q.get("today")||DAY0||new Date().toISOString().slice(0,10);
 const CUT=new Date(new Date(TODAY).getTime()-2*864e5).toISOString().slice(0,10);  // 오늘 포함 3일
 items.forEach(x=>x.isNew=!!(x.seen&&x.seen>=CUT));
-const NEWN=items.filter(x=>x.isNew).length;
+const NEWN=items.filter(x=>x.isNew&&x.g!==SEP).length;
 const REG=r=>({"서울특별시":"서울","경기도":"경기","인천광역시":"인천"})[r]||r;
 const ST={tab:"전체",q:"",exp:"",reg:new Set(),grp:new Set(),emp:new Set(),sort:"추천순",open:null,dd:false,fav:false,onlyNew:false};
 const EMP=x=>/인턴/.test(x.emp||x.t)?"인턴":/계약|기간제|단기/.test(x.emp||"")?"계약직":/정규/.test(x.emp||"")?"정규직":"";
 const isFav=x=>!!STORE.fav[x.u];
 function match(x){
   if(ST.onlyNew&&!x.isNew)return false;
-  if(ST.tab!=="전체"&&x.g!==ST.tab)return false;
+  if(ST.tab==="전체"?(SEP&&x.g===SEP):x.g!==ST.tab)return false;
   if(ST.q){const t=(x.c+" "+x.t+" "+(x.kw||[]).join(" ")).toLowerCase();if(!ST.q.toLowerCase().split(/\s+/).every(w=>t.includes(w)))return false}
   if(ST.exp==="신입 가능"&&!junior(x))return false;
   if(ST.exp==="3년 이하"&&!(x.y==null||(x.y>=0&&x.y<=3)))return false;
@@ -334,7 +336,7 @@ function barHtml(){const xs=pool().filter(match),nf=nFilter();
   <span class="cnt">${ST.fav?"즐겨찾기 ":""}${xs.length}개</span><button data-open-filter>${ICON.filter}필터${nf?`<span class="fcount">${nf}</span>`:""}</button>`}
 function list(){
   const late=LIVE?Math.floor((Date.now()-new Date(DAY0+"T09:00:00+09:00"))/864e5):0;  // 매일 아침 갱신 → 하루 넘게 밀리면 안내(W7)
-  return `<div class="hero"><div class="eye">${S.eye} 업데이트${late>=1?` <span style="color:var(--red)">· ${late}일째 갱신이 안 됐어요</span>`:""}</div><h1>${S.title} 공고 <b>${items.length}개</b></h1></div>
+  return `<div class="hero"><div class="eye">${S.eye} 업데이트${late>=1?` <span style="color:var(--red)">· ${late}일째 갱신이 안 됐어요</span>`:""}</div><h1>${S.title} 공고 <b>${items.filter(x=>x.g!==SEP).length}개</b></h1></div>
   <div class="sec"><div id="sentinel"></div><div class="ctrl" id="ctrl">
     <div class="row1"><div class="sbox">${ICON.search}<input id="q" type="search" placeholder="회사, 직무, 키워드로 검색" value="${esc(ST.q)}" autocomplete="off"></div>
       <button class="icon favtop" aria-label="즐겨찾기만 보기" data-favview>${ICON.star}<em id="favn">${Object.keys(STORE.fav).length||""}</em></button></div>
